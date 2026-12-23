@@ -7642,6 +7642,8 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
             // signature unchanged, so the coalescing guard would skip the rebuild that this
             // event exists to trigger.
             if (et.MESSAGE_EDITED) ctx.eventSource.on(et.MESSAGE_EDITED, function () { sdTimeout(function () { rebuildWardrobe(true); }, 50); });
+            // A deleted message takes its outfit with it; the length change defeats the signature gate.
+            if (et.MESSAGE_DELETED) ctx.eventSource.on(et.MESSAGE_DELETED, function () { sdTimeout(rebuildWardrobe, 50); });
             if (et.CHAT_CHANGED) ctx.eventSource.on(et.CHAT_CHANGED, onChatChanged);
             // Generation hooks are lazy — only when a feature needs them.
             if (settings.enableTypingPresence || settings.enableIdlePresence) {
