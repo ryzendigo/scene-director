@@ -7086,6 +7086,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
 
     /** Re-apply the always-on visuals + lazily managed loops after a settings change. */
     function refreshStatics(settings) {
+        lastRebuildSig = null;   // settings changed: the wardrobe scan and injection must re-run
         lastSpriteFilterState = null;
         try { updateSpriteFilter('neutral', settings); } catch (e) { /* ignore */ }
         try { updateKenBurns(settings); } catch (e) { /* ignore */ }
