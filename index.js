@@ -479,7 +479,7 @@
     // a name (or kinship alias) counts only with a presence/arrival/speech
     // cue within ~40 chars AND outside a phone/absence sentence ("ring the aunt
     // later" summons nobody). Cue/absence regexes are settings.
-    function PRESENCE_MISS_LIMIT_() { try { return Math.max(1, Math.min(6, (Number(getSettings().graceMessages) || 2) + 1)); } catch (e) { return 3; } }
+    function PRESENCE_MISS_LIMIT_() { try { return Math.max(1, Math.min(6, (function (v) { v = Number(v); return Number.isFinite(v) ? v : 2; })(getSettings().graceMessages) + 1)); } catch (e) { return 3; } }
 
     // Strip <details> planning blocks from a message, leaving only prose. Callers outside the pure
     // engine blocks use this; the engines carry their own copy because each block is lifted and run
@@ -5718,7 +5718,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
             await assertExpression(ctx, label);
             sdTimeout(function () { showMainMoodEmoji(verdictLabel, settings); }, 300);
         };
-        const dwellMs = Math.max(0, Number(settings.moodDwell) || 8) * 1000;
+        const dwellMs = Math.max(0, (function (v) { v = Number(v); return Number.isFinite(v) ? v : 8; })(settings.moodDwell)) * 1000;
         const wait = moodState.lastEmitTs ? Math.max(0, dwellMs - (Date.now() - moodState.lastEmitTs)) : 0;
         // Tracked: a dwell-deferred emit fires up to moodDwell seconds later, and both
         // syncFallback() and emote() take the ctx captured HERE. Left untracked, switching

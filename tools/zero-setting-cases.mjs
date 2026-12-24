@@ -1,0 +1,23 @@
+// Settings whose UI range includes 0 must honour 0 (moodDwell, graceMessages), not fall back to the default.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const src = readFileSync(process.env.SD_SRC || fileURLToPath(new URL('../index.js', import.meta.url)), 'utf8');
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+const g = /function PRESENCE_MISS_LIMIT_\(\)[^\n]*/.exec(src);
+ok(g, 'PRESENCE_MISS_LIMIT_ found');
+const limit = (v) => new Function('getSettings', 'setting', g[0] + '; return PRESENCE_MISS_LIMIT_();')(() => ({ graceMessages: v }), () => v);
+ok(limit(0) === 1, 'graceMessages 0 gives limit 1 (got ' + limit(0) + ')');
+ok(limit(1) === 2, 'graceMessages 1 gives limit 2');
+ok(limit(2) === 3, 'graceMessages 2 gives limit 3');
+ok(limit(undefined) === 3, 'graceMessages unset gives default limit 3 (got ' + limit(undefined) + ')');
+const d = /const dwellMs = [^\n]*;\n(?:[^\n]*moodDwell[^\n]*;\n)?/.exec(src);
+ok(d, 'dwellMs found');
+const dwell = (v) => new Function('settings', 'setting', d[0].split('\n')[0] + '; return dwellMs;')({ moodDwell: v }, () => v);
+ok(dwell(0) === 0, 'moodDwell 0 gives 0 ms (got ' + dwell(0) + ')');
+ok(dwell(1) === 1000, 'moodDwell 1 gives 1000 ms');
+ok(dwell(8) === 8000, 'moodDwell 8 gives 8000 ms');
+ok(dwell(undefined) === 8000, 'moodDwell unset gives 8000 ms (got ' + dwell(undefined) + ')');
+ok(dwell('abc') === 8000, 'moodDwell junk gives 8000 ms');
+console.log(fails ? fails + ' failed' : 'zero-setting-cases: ok');
+process.exit(fails ? 1 : 0);
