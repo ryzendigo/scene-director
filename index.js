@@ -4142,7 +4142,7 @@
             // legitimately contain a bare '%' — "50% Human" gives URIError. Both callers catch, so
             // the only symptom was neutral-variant crossfades silently never working for that
             // character. Fall back to the raw name, which is what an un-encoded folder already is.
-            const rawName = folder.replace(/^\/characters\//, '').replace(/\/$/, '');
+            const rawName = folder.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '').replace(/^\/characters\//, '').replace(/\/$/, '');
             let apiName;
             try { apiName = decodeURIComponent(rawName); } catch (e) { apiName = rawName; }
             // Same rule as spriteList itself: do not cache an empty result. Fixing the fetch cache
