@@ -5649,6 +5649,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
         } catch (e) { /* ignore */ }
     }
     async function runMoodVerdict(ctx, last, settings) {
+        const gen = chatGen;
         try {
             if (!settings.enableMoodTag) return;
             const raw = last.mes || '';
@@ -5666,6 +5667,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
             });
             const lex = MoodEngine.lexicon(ext, moodLexiconCompiled(settings));
             const local = tag ? null : await classifyLocal(MoodEngine.classifierText(ext, 1500));
+            if (gen !== chatGen) return;
             const out = MoodEngine.verdict({ tag, local, lex, prev: lastMoodLabel, dialogue: ext.dialogue });
             dbg(MoodEngine.describe(tag, local, lex, out) + ` [L0 ${ext.dialogue} dlg/${ext.narration} narr]`);
             moodState.lastVerdict = (out.final || 'hold') + ' — ' + out.rule;
@@ -5691,6 +5693,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
             const wantLabel = (out.final === 'orgasm') ? 'orgasm' : (pose || (out.hold ? null : out.final));
             if (!wantLabel) return;
             const list = await spriteList(activeSpriteFolder(ctx));
+            if (gen !== chatGen) return;
             const avail = new Set(list.map(function (x) { return x.label; }));
             if (pose && wantLabel === pose && !avail.has(pose)) {
                 // This set has no pose sprites: show a mood instead. Never return with nothing emitted —
@@ -5951,6 +5954,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
             seedPresenceFromChat(settings);
             applyStripAppearance(settings);
             lastMoodLabel = null;
+            lastPose = null;
             replayExpression(SillyTavern.getContext(), settings, 1500);
             // Wardrobe rebuild goes LAST and tracked: scheduled before the restore
             // block it could race the trail/costume/presence seeding above, and
