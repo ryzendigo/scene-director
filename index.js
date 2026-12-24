@@ -6028,10 +6028,14 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
 
     const SLOT_KEYS = ['day', 'night', 'dusk', 'rain', 'seasonal'];
     let backgroundsListPromise = null;
+    let backgroundsListAt = 0;              // when the cached list last resolved
+    const BACKGROUNDS_LIST_TTL = 600000;    // 10 min, so an uploaded background shows up without a reload
 
     /** Installed backgrounds, via ST's own endpoint (POST /api/backgrounds/all). */
     function fetchBackgroundsList(force) {
-        if (force) backgroundsListPromise = null;
+        if (force || (backgroundsListAt && Date.now() - backgroundsListAt > BACKGROUNDS_LIST_TTL)) {
+            backgroundsListPromise = null;
+        }
         if (!backgroundsListPromise) {
             // The promise WAS the cache, so one transient failure cached an empty list for
             // the whole session. An empty list becomes `available = null` at the call site,
@@ -6068,6 +6072,7 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
                 }
             })().then(function (list) {
                 if (transient) backgroundsListPromise = null;
+                else backgroundsListAt = Date.now();
                 return list;
             });
         }
