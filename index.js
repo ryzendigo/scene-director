@@ -4363,7 +4363,9 @@
                 if (m && !m.is_user && !m.is_system && m.mes) { last = m; idx = i; break; }
             }
             if (!last) return '';
-            const ck = idx + ':' + contentHash(last.mes || '') + ':' + (last.swipe_id || 0);
+            const sigParts = [settings.interiorityRegex || '', settings.femaleNamesRegex || '', nameRe ? nameRe.source : '', aliasRe ? aliasRe.source : ''];
+            for (const m of settings.cast || []) sigParts.push((m.key || '') + '|' + (m.nameRegex || '') + '|' + (m.aliasRegex || ''));
+            const ck = idx + ':' + contentHash(last.mes || '') + ':' + (last.swipe_id || 0) + ':' + contentHash(sigParts.join('\u0001'));
             if (thoughtCache.key !== ck) { thoughtCache.key = ck; thoughtCache.map.clear(); }
             if (thoughtCache.map.has(key)) return thoughtCache.map.get(key);
             const interRe = compileRegex(settings.interiorityRegex ? '\\b(?:' + settings.interiorityRegex + ')\\b' : '');
