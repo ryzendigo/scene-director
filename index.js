@@ -2769,9 +2769,14 @@
 
     // Deterministic rebuild on CHAT_CHANGED: metadata first, else re-derive
     // from the last few AI messages of the loaded chat (pure text parsing).
+    let presenceAgedIdx = -1;
+    function presenceMsgIdx() {
+        try { return (SillyTavern.getContext().chat || []).length - 1; } catch (e) { return -1; }
+    }
     function seedPresenceFromChat(settings) {
         castPresence.clear();
         presenceLoc = null;
+        presenceAgedIdx = presenceMsgIdx(); // the seed already accounts for the last message
         try {
             const meta = chatMeta(false);
             if (meta && meta.presence && typeof meta.presence === 'object') {
@@ -4987,10 +4992,15 @@ body.scene-director-chat-glass.scene-director-chat-noblur #chat {
         const nowKeys = new Set(present.map(function (p) { return p.member.key; }));
         for (const p of present) castPresence.set(p.member.key, { miss: 0, strong: Boolean(p.strong || p.member.unknown) });
         const lingering = [];
+        // Age only when a NEW message landed. Card edits, swipes and chat reloads
+        // re-run this for the same last message and must not count as another silent one.
+        const agedIdx = presenceMsgIdx();
+        const ageBy = (agedIdx !== presenceAgedIdx) ? 1 : 0;
+        presenceAgedIdx = agedIdx;
         for (const [k, st] of castPresence) {
             if (nowKeys.has(k)) continue;
             const cur = (typeof st === 'object' && st) ? st : { miss: st, strong: true };
-            const next = cur.miss + 1;
+            const next = cur.miss + ageBy;
             if (!cur.strong || next >= PRESENCE_MISS_LIMIT_()) {
                 dbg(`cast -${k} (${cur.strong ? 'absent ' + next + ' messages' : 'no grace: last evidence was not decisive'})`);
                 castPresence.delete(k);
